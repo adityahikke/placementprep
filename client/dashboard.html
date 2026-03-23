@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Dashboard — PlacementPrep</title>
+  <link rel="stylesheet" href="css/main.css">
+  <style>
+    .dashboard-hero {
+      background: var(--navy-900);
+      border-bottom: 1px solid var(--border);
+      padding: 40px 0 32px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .dashboard-hero .bg-glow-teal { top: -80px; right: 200px; opacity: 0.6; }
+
+    .welcome-text {
+      font-family: var(--font-heading);
+      font-size: clamp(1.5rem, 3vw, 2.2rem);
+      font-weight: 700;
+      color: var(--text-primary);
+      position: relative; z-index: 1;
+    }
+
+    .student-meta {
+      color: var(--text-muted);
+      font-size: 0.875rem;
+      margin-top: 6px;
+      font-family: var(--font-mono);
+      position: relative; z-index: 1;
+    }
+
+    .stats-row {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 16px;
+      margin: 32px 0;
+    }
+
+    @media (max-width: 900px) { .stats-row { grid-template-columns: repeat(2, 1fr); } }
+    @media (max-width: 480px) { .stats-row { grid-template-columns: 1fr; } }
+
+    .stat-card {
+      background: var(--navy-800);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 20px;
+      transition: all var(--transition);
+    }
+
+    .stat-card:hover {
+      border-color: var(--border-strong);
+      transform: translateY(-2px);
+    }
+
+    .stat-card-icon {
+      font-size: 1.5rem;
+      margin-bottom: 12px;
+    }
+
+    .dashboard-grid {
+      display: grid;
+      grid-template-columns: 1fr 340px;
+      gap: 24px;
+      padding-bottom: 60px;
+    }
+
+    @media (max-width: 900px) {
+      .dashboard-grid { grid-template-columns: 1fr; }
+    }
+
+    .module-nav-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 14px;
+      margin-bottom: 28px;
+    }
+
+    @media (max-width: 600px) { .module-nav-grid { grid-template-columns: 1fr; } }
+
+    .module-card {
+      background: var(--navy-800);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 20px;
+      cursor: pointer;
+      transition: all var(--transition);
+      text-decoration: none;
+      display: block;
+    }
+
+    .module-card:hover {
+      border-color: var(--border-strong);
+      transform: translateY(-3px);
+      box-shadow: var(--shadow-teal);
+    }
+
+    .module-card-title {
+      font-family: var(--font-heading);
+      font-weight: 700;
+      font-size: 1rem;
+      color: var(--text-primary);
+      margin: 12px 0 6px;
+    }
+
+    .module-card-sub {
+      font-size: 0.8125rem;
+      color: var(--text-muted);
+    }
+
+    .history-row {
+      display: grid;
+      grid-template-columns: 1fr auto auto auto;
+      gap: 16px;
+      padding: 12px 0;
+      border-bottom: 1px solid var(--border);
+      align-items: center;
+      cursor: pointer;
+      transition: background var(--transition);
+      border-radius: var(--radius-sm);
+    }
+
+    .history-row:last-child { border-bottom: none; }
+    .history-row:hover { background: var(--navy-700); padding-left: 8px; }
+
+    .history-chapter {
+      font-size: 0.9375rem;
+      font-weight: 500;
+      color: var(--text-secondary);
+    }
+  </style>
+</head>
+<body>
+  <!-- Nav -->
+  <nav class="navbar">
+    <div class="nav-brand">
+      <div class="brand-dot"></div>
+      PlacementPrep
+    </div>
+    <ul class="nav-links">
+      <li><a href="dashboard.html" class="active">🏠 <span>Dashboard</span></a></li>
+      <li><a href="aptitude.html">🧠 <span>Aptitude</span></a></li>
+      <li><a href="leaderboard.html">🏆 <span>Leaderboard</span></a></li>
+      <li><a href="profile.html">👤 <span>Profile</span></a></li>
+    </ul>
+    <div class="nav-user">
+      <div class="nav-avatar" id="nav-avatar"></div>
+      <button class="btn btn-ghost btn-sm" data-logout>Sign out</button>
+    </div>
+  </nav>
+
+  <!-- Hero -->
+  <div class="dashboard-hero">
+    <div class="bg-glow-teal"></div>
+    <div class="container">
+      <h1 class="welcome-text" id="welcome-name">Loading...</h1>
+      <p class="student-meta" id="student-meta"></p>
+    </div>
+  </div>
+
+  <!-- Main content -->
+  <div class="container">
+
+    <!-- Stats row -->
+    <div class="stats-row page-enter">
+      <div class="stat-card">
+        <div class="stat-card-icon">📋</div>
+        <div class="stat-value" id="stat-total-tests">—</div>
+        <div class="stat-label">Tests Taken</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-card-icon">⭐</div>
+        <div class="stat-value" id="stat-best-score">—</div>
+        <div class="stat-label">Best Score</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-card-icon">📊</div>
+        <div class="stat-value" id="stat-avg-score">—</div>
+        <div class="stat-label">Avg Score</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-card-icon">🏆</div>
+        <div class="stat-value" id="stat-rank">—</div>
+        <div class="stat-label">Overall Rank</div>
+      </div>
+    </div>
+
+    <!-- Modules -->
+    <div class="section-label">Modules</div>
+    <div class="module-nav-grid">
+      <a href="aptitude.html" class="module-card">
+        <div class="module-icon teal">🧠</div>
+        <div class="module-card-title">Aptitude</div>
+        <div class="module-card-sub">7 chapters · 700 questions</div>
+      </a>
+      <div class="module-card" style="opacity:0.5; cursor:not-allowed" title="Coming soon">
+        <div class="module-icon purple">💻</div>
+        <div class="module-card-title">CS Fundamentals</div>
+        <div class="module-card-sub">Coming soon</div>
+      </div>
+      <div class="module-card" style="opacity:0.5; cursor:not-allowed" title="Coming soon">
+        <div class="module-icon amber">🌳</div>
+        <div class="module-card-title">DSA</div>
+        <div class="module-card-sub">Coming soon</div>
+      </div>
+    </div>
+
+    <!-- Dashboard grid -->
+    <div class="dashboard-grid">
+
+      <!-- Left col -->
+      <div>
+        <div class="section-label" style="margin-top:8px;">Recent Tests</div>
+        <div class="card">
+          <div id="recent-history">
+            <div style="text-align:center; padding:24px;">
+              <div class="spinner" style="margin:auto"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Right col -->
+      <div>
+        <div class="section-label" style="margin-top:8px;">Chapter Progress</div>
+        <div class="card">
+          <div id="chapter-progress">
+            <div style="text-align:center; padding:24px;">
+              <div class="spinner" style="margin:auto"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <div class="toast-container" id="toast-container"></div>
+
+  <script src="js/auth.js"></script>
+  <script src="js/api.js"></script>
+  <script src="js/dashboard.js"></script>
+</body>
+</html>

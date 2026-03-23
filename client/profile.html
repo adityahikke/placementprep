@@ -1,0 +1,359 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Profile — PlacementPrep</title>
+  <link rel="stylesheet" href="css/main.css">
+  <style>
+    .profile-layout {
+      display: grid;
+      grid-template-columns: 300px 1fr;
+      gap: 24px;
+      padding: 32px 0 60px;
+    }
+
+    @media (max-width: 900px) {
+      .profile-layout { grid-template-columns: 1fr; }
+    }
+
+    /* ── Profile card ── */
+    .profile-card {
+      background: var(--navy-800);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-xl);
+      padding: 32px 24px;
+      text-align: center;
+      position: sticky;
+      top: 84px;
+    }
+
+    .profile-avatar {
+      width: 80px;
+      height: 80px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, var(--teal-600), var(--navy-500));
+      border: 2px solid var(--teal-500);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: var(--font-mono);
+      font-size: 1.5rem;
+      font-weight: 700;
+      color: var(--teal-400);
+      margin: 0 auto 16px;
+      box-shadow: 0 0 24px rgba(20, 184, 166, 0.2);
+    }
+
+    .profile-name-display {
+      font-family: var(--font-heading);
+      font-size: 1.25rem;
+      font-weight: 700;
+      color: var(--text-primary);
+      margin-bottom: 4px;
+    }
+
+    .profile-id-display {
+      font-family: var(--font-mono);
+      font-size: 0.8125rem;
+      color: var(--teal-400);
+      margin-bottom: 16px;
+    }
+
+    .profile-info-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin: 20px 0;
+      text-align: left;
+    }
+
+    .profile-info-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 8px 12px;
+      background: var(--navy-900);
+      border-radius: var(--radius-sm);
+      font-size: 0.875rem;
+    }
+
+    .profile-info-key {
+      color: var(--text-muted);
+      font-size: 0.75rem;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+    }
+
+    .profile-info-val {
+      color: var(--text-primary);
+      font-weight: 500;
+    }
+
+    /* ── Stats grid ── */
+    .profile-stats-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin: 20px 0;
+    }
+
+    .pstat {
+      background: var(--navy-900);
+      border-radius: var(--radius-md);
+      padding: 12px 8px;
+      text-align: center;
+    }
+
+    .pstat-val {
+      font-family: var(--font-mono);
+      font-size: 1.3rem;
+      font-weight: 700;
+      color: var(--text-primary);
+    }
+
+    .pstat-label {
+      font-size: 0.65rem;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--text-muted);
+      margin-top: 3px;
+    }
+
+    /* ── Chapter stat cards ── */
+    .chapter-stat-card {
+      background: var(--navy-700);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 16px;
+      margin-bottom: 12px;
+      transition: all var(--transition);
+    }
+
+    .chapter-stat-card:hover {
+      border-color: var(--border-strong);
+    }
+
+    .csc-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 8px;
+    }
+
+    .csc-name {
+      font-weight: 600;
+      font-size: 0.9375rem;
+      color: var(--text-primary);
+    }
+
+    .csc-meta {
+      display: flex;
+      gap: 16px;
+      font-size: 0.8125rem;
+      color: var(--text-muted);
+      font-family: var(--font-mono);
+    }
+
+    /* ── Rank history ── */
+    .rank-history-row {
+      display: grid;
+      grid-template-columns: 1fr auto auto auto;
+      gap: 16px;
+      padding: 10px 0;
+      border-bottom: 1px solid var(--border);
+      align-items: center;
+      font-size: 0.875rem;
+    }
+
+    .rank-history-row:last-child { border-bottom: none; }
+
+    .rh-chapter { color: var(--text-secondary); }
+
+    /* ── Edit form ── */
+    #edit-section { display: none; }
+
+    .edit-form-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+    }
+
+    @media (max-width: 600px) {
+      .edit-form-grid { grid-template-columns: 1fr; }
+    }
+
+    select.form-input {
+      cursor: pointer;
+      appearance: none;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%238da0c0' stroke-width='1.5' fill='none' stroke-linecap='round'/%3E%3C/svg%3E");
+      background-repeat: no-repeat;
+      background-position: right 14px center;
+      padding-right: 36px;
+    }
+
+    select.form-input option {
+      background: var(--navy-800);
+      color: var(--text-primary);
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Navbar -->
+  <nav class="navbar">
+    <div class="nav-brand">
+      <div class="brand-dot"></div>
+      PlacementPrep
+    </div>
+    <ul class="nav-links">
+      <li><a href="dashboard.html">🏠 <span>Dashboard</span></a></li>
+      <li><a href="aptitude.html">🧠 <span>Aptitude</span></a></li>
+      <li><a href="leaderboard.html">🏆 <span>Leaderboard</span></a></li>
+      <li><a href="profile.html" class="active">👤 <span>Profile</span></a></li>
+    </ul>
+    <div class="nav-user">
+      <div class="nav-avatar" id="nav-avatar"></div>
+      <button class="btn btn-ghost btn-sm" data-logout>Sign out</button>
+    </div>
+  </nav>
+
+  <!-- Page hero -->
+  <div style="background:var(--navy-900); border-bottom:1px solid var(--border); padding:32px 0 24px;">
+    <div class="container">
+      <div class="section-label">Account</div>
+      <h1 style="font-size:1.8rem">My Profile</h1>
+    </div>
+  </div>
+
+  <div class="container">
+    <div class="profile-layout page-enter">
+
+      <!-- Left: Profile card -->
+      <div>
+        <div class="profile-card">
+          <div class="profile-avatar" id="profile-avatar-initials">—</div>
+          <div class="profile-name-display" id="profile-name">Loading...</div>
+          <div class="profile-id-display" id="profile-studentid">—</div>
+
+          <div class="profile-stats-grid">
+            <div class="pstat">
+              <div class="pstat-val" id="profile-total-tests">—</div>
+              <div class="pstat-label">Tests</div>
+            </div>
+            <div class="pstat">
+              <div class="pstat-val" id="profile-best-score">—</div>
+              <div class="pstat-label">Best</div>
+            </div>
+            <div class="pstat">
+              <div class="pstat-val" id="profile-avg-score">—</div>
+              <div class="pstat-label">Average</div>
+            </div>
+          </div>
+
+          <div class="profile-info-list">
+            <div class="profile-info-row">
+              <span class="profile-info-key">Email</span>
+              <span class="profile-info-val" id="profile-email">—</span>
+            </div>
+            <div class="profile-info-row">
+              <span class="profile-info-key">Branch</span>
+              <span class="profile-info-val" id="profile-branch">—</span>
+            </div>
+            <div class="profile-info-row">
+              <span class="profile-info-key">Year</span>
+              <span class="profile-info-val" id="profile-year">—</span>
+            </div>
+            <div class="profile-info-row">
+              <span class="profile-info-key">Joined</span>
+              <span class="profile-info-val" id="profile-joined">—</span>
+            </div>
+          </div>
+
+          <button class="btn btn-secondary btn-block" id="btn-edit-profile">
+            ✏️ Edit Profile
+          </button>
+        </div>
+      </div>
+
+      <!-- Right: Content -->
+      <div>
+
+        <!-- Edit form (hidden by default) -->
+        <div id="edit-section">
+          <div class="section-label">Edit Profile</div>
+          <div class="card" style="margin-bottom: 24px;">
+            <form id="edit-profile-form">
+              <div class="edit-form-grid">
+                <div class="form-group">
+                  <label class="form-label" for="edit-name">Full Name</label>
+                  <input class="form-input" type="text" id="edit-name" placeholder="Your full name">
+                </div>
+                <div class="form-group">
+                  <label class="form-label" for="edit-email">Email</label>
+                  <input class="form-input" type="email" id="edit-email" placeholder="your@email.com">
+                </div>
+                <div class="form-group">
+                  <label class="form-label" for="edit-branch">Branch</label>
+                  <select class="form-input" id="edit-branch">
+                    <option value="">Select branch</option>
+                    <option value="CSE">CSE</option>
+                    <option value="ECE">ECE</option>
+                    <option value="EEE">EEE</option>
+                    <option value="MECH">MECH</option>
+                    <option value="CIVIL">CIVIL</option>
+                    <option value="IT">IT</option>
+                    <option value="OTHER">OTHER</option>
+                  </select>
+                </div>
+                <div class="form-group">
+                  <label class="form-label" for="edit-year">Year</label>
+                  <select class="form-input" id="edit-year">
+                    <option value="">Select year</option>
+                    <option value="1">Year 1</option>
+                    <option value="2">Year 2</option>
+                    <option value="3">Year 3</option>
+                    <option value="4">Year 4</option>
+                  </select>
+                </div>
+              </div>
+
+              <div class="divider"></div>
+
+              <div style="display:flex; gap:12px; justify-content:flex-end;">
+                <button type="button" class="btn btn-ghost" id="btn-cancel-edit">Cancel</button>
+                <button type="submit" class="btn btn-primary" id="btn-save-profile">Save Changes</button>
+              </div>
+            </form>
+          </div>
+        </div>
+
+        <!-- Chapter stats -->
+        <div class="section-label">Chapter Performance</div>
+        <div id="chapter-stats-list" style="margin-bottom: 28px;">
+          <div style="text-align:center; padding:32px;">
+            <div class="spinner" style="margin:auto;"></div>
+          </div>
+        </div>
+
+        <!-- Rank history -->
+        <div class="section-label">Rank History</div>
+        <div class="card">
+          <div id="rank-history-list">
+            <div style="text-align:center; padding:24px;">
+              <div class="spinner" style="margin:auto;"></div>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </div>
+
+  <div class="toast-container" id="toast-container"></div>
+
+  <script src="js/auth.js"></script>
+  <script src="js/api.js"></script>
+  <script src="js/profile.js"></script>
+</body>
+</html>

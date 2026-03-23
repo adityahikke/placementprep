@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Result — PlacementPrep</title>
+  <link rel="stylesheet" href="css/main.css">
+  <style>
+    .result-hero {
+      background: var(--navy-900);
+      border-bottom: 1px solid var(--border);
+      padding: 48px 0;
+      text-align: center;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .result-hero .bg-glow-teal { top: -60px; left: 50%; transform: translateX(-50%); }
+
+    .score-ring-wrap {
+      position: relative;
+      width: 140px;
+      height: 140px;
+      margin: 0 auto 24px;
+    }
+
+    .score-ring-wrap svg {
+      width: 140px;
+      height: 140px;
+      transform: rotate(-90deg);
+    }
+
+    .result-ring-track { fill: none; stroke: var(--navy-600); stroke-width: 8; }
+    .result-ring-fill  { fill: none; stroke: var(--teal-400); stroke-width: 8; stroke-linecap: round;
+                         stroke-dasharray: 339; stroke-dashoffset: 339; transition: stroke-dashoffset 1.2s ease; }
+
+    .score-center {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .result-score-big {
+      font-family: var(--font-mono);
+      font-size: 2.2rem;
+      font-weight: 700;
+      color: var(--text-primary);
+      letter-spacing: -0.04em;
+      line-height: 1;
+    }
+
+    .result-grade-label {
+      font-size: 0.8rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      margin-top: 4px;
+    }
+
+    .result-meta-row {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 32px;
+      margin-top: 20px;
+      flex-wrap: wrap;
+    }
+
+    .result-meta-item { text-align: center; }
+    .result-meta-val { font-family: var(--font-mono); font-size: 1.3rem; font-weight: 600; color: var(--text-primary); }
+    .result-meta-label { font-size: 0.7rem; text-transform: uppercase; letter-spacing: 0.1em; color: var(--text-muted); }
+
+    /* Breakdown bars */
+    .score-bar-row { display: flex; align-items: center; gap: 12px; margin-bottom: 12px; }
+    .bar-label { font-size: 0.8125rem; color: var(--text-secondary); width: 60px; }
+    .bar-track { flex: 1; height: 8px; background: var(--navy-700); border-radius: 100px; overflow: hidden; }
+    .bar-fill  { height: 100%; border-radius: 100px; transition: width 0.8s ease; }
+    .bar-val   { font-family: var(--font-mono); font-size: 0.875rem; font-weight: 600; width: 20px; text-align: right; }
+
+    /* Review cards */
+    .review-card {
+      background: var(--navy-800);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 24px;
+      margin-bottom: 16px;
+    }
+
+    .review-card.correct { border-left: 3px solid var(--green-400); }
+    .review-card.wrong   { border-left: 3px solid var(--red-400); }
+    .review-card.skipped { border-left: 3px solid var(--text-muted); }
+
+    .review-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
+    .review-question { font-size: 0.9375rem; font-weight: 500; color: var(--text-primary); margin-bottom: 16px; line-height: 1.6; }
+    .review-options { display: flex; flex-direction: column; gap: 8px; margin-bottom: 14px; }
+    .review-option { display: flex; align-items: center; gap: 10px; padding: 10px 14px; background: var(--navy-700); border: 1px solid var(--border); border-radius: var(--radius-sm); font-size: 0.875rem; }
+    .review-opt-label { font-family: var(--font-mono); font-weight: 700; font-size: 0.8125rem; color: var(--text-muted); width: 18px; }
+    .review-opt-text { color: var(--text-secondary); flex: 1; }
+    .review-opt-tag { font-size: 0.7rem; font-weight: 700; padding: 2px 8px; border-radius: 100px; }
+    .correct-tag { background: rgba(34,197,94,0.1); color: var(--green-400); }
+    .wrong-tag   { background: rgba(239,68,68,0.1); color: var(--red-400); }
+    .review-explanation { background: var(--navy-900); border-radius: var(--radius-md); padding: 14px; margin-top: 4px; }
+    .explanation-label  { font-size: 0.75rem; font-weight: 600; color: var(--teal-400); text-transform: uppercase; letter-spacing: 0.08em; margin-bottom: 6px; }
+    .explanation-text   { font-size: 0.875rem; color: var(--text-secondary); line-height: 1.6; }
+
+    .result-grid { display: grid; grid-template-columns: 1fr 300px; gap: 24px; padding: 32px 0 60px; }
+    @media (max-width: 900px) { .result-grid { grid-template-columns: 1fr; } }
+  </style>
+</head>
+<body>
+  <nav class="navbar">
+    <div class="nav-brand"><div class="brand-dot"></div>PlacementPrep</div>
+    <ul class="nav-links">
+      <li><a href="dashboard.html">🏠 <span>Dashboard</span></a></li>
+      <li><a href="aptitude.html">🧠 <span>Aptitude</span></a></li>
+      <li><a href="leaderboard.html">🏆 <span>Leaderboard</span></a></li>
+      <li><a href="profile.html">👤 <span>Profile</span></a></li>
+    </ul>
+    <div class="nav-user">
+      <div class="nav-avatar" id="nav-avatar"></div>
+      <button class="btn btn-ghost btn-sm" data-logout>Sign out</button>
+    </div>
+  </nav>
+
+  <!-- Hero score display -->
+  <div class="result-hero">
+    <div class="bg-glow-teal"></div>
+    <div class="container" style="position:relative;z-index:1">
+      <div class="section-label" style="justify-content:center; margin-bottom:20px">
+        <span id="result-chapter" id="chapter-name-display">Test Complete</span>
+      </div>
+
+      <div class="score-ring-wrap">
+        <svg viewBox="0 0 120 120">
+          <circle class="result-ring-track" cx="60" cy="60" r="54"/>
+          <circle class="result-ring-fill"  cx="60" cy="60" r="54"/>
+        </svg>
+        <div class="score-center">
+          <div class="result-score-big" id="result-score">—</div>
+          <div class="result-grade-label" id="result-grade">—</div>
+        </div>
+      </div>
+
+      <div class="result-meta-row">
+        <div class="result-meta-item">
+          <div class="result-meta-val" id="result-time">—</div>
+          <div class="result-meta-label">Time Taken</div>
+        </div>
+        <div class="result-meta-item">
+          <div class="result-meta-val" id="bd-accuracy">—</div>
+          <div class="result-meta-label">Accuracy</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Main result grid -->
+  <div id="result-main" class="container">
+    <div class="result-grid page-enter">
+
+      <!-- Answer review -->
+      <div>
+        <div class="section-label">Answer Review</div>
+        <div id="answer-review">
+          <div style="text-align:center; padding:48px"><div class="spinner" style="margin:auto"></div></div>
+        </div>
+      </div>
+
+      <!-- Right sidebar -->
+      <div>
+        <div class="section-label">Breakdown</div>
+        <div class="card" style="margin-bottom:16px;">
+          <div id="score-bars"></div>
+          <div class="divider"></div>
+          <div class="flex justify-between" style="font-size:0.875rem; color:var(--text-secondary);">
+            <span>Time taken</span>
+            <span class="mono" id="bd-time" style="font-family:var(--font-mono)">—</span>
+          </div>
+        </div>
+
+        <div class="section-label">Actions</div>
+        <div style="display:flex; flex-direction:column; gap:10px;">
+          <button class="btn btn-primary btn-block" id="btn-retake">
+            🔄 Take Another Test
+          </button>
+          <a href="leaderboard.html" class="btn btn-ghost btn-block">
+            🏆 View Leaderboard
+          </a>
+          <a href="aptitude.html" class="btn btn-ghost btn-block">
+            ← Back to Chapters
+          </a>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <div class="toast-container" id="toast-container"></div>
+
+  <script src="js/auth.js"></script>
+  <script src="js/api.js"></script>
+  <script src="js/result.js"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      const params = new URLSearchParams(window.location.search);
+      const chapterKey = params.get('chapter');
+      document.getElementById('btn-retake').addEventListener('click', () => {
+        if (chapterKey) window.location.href = `/test.html?chapter=${chapterKey}`;
+        else window.location.href = '/aptitude.html';
+      });
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Test — PlacementPrep</title>
+  <link rel="stylesheet" href="css/main.css">
+  <link rel="stylesheet" href="css/test.css">
+</head>
+<body>
+  <!-- Test header bar -->
+  <div class="test-header-bar">
+    <div class="test-meta">
+      <div class="nav-brand" style="margin:0">
+        <div class="brand-dot"></div>
+        PlacementPrep
+      </div>
+      <div class="test-chapter-name" id="test-chapter-name">Loading...</div>
+    </div>
+
+    <div class="test-progress-wrap hide-mobile">
+      <div class="test-progress-label" id="test-progress-label">0s elapsed</div>
+      <div class="progress-track" style="flex:1">
+        <div class="progress-fill amber" id="test-progress-fill" style="width:0%"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Loading overlay -->
+  <div id="loading-overlay" class="loading-overlay">
+    <div style="text-align:center">
+      <div class="spinner" style="width:36px; height:36px; border-width:3px; margin:auto;"></div>
+      <p style="margin-top:16px; color:var(--text-secondary); font-size:0.9375rem;">Generating your test...</p>
+    </div>
+  </div>
+
+  <!-- Error state -->
+  <div id="test-error" style="display:none; text-align:center; padding:80px 24px; color:var(--red-400)"></div>
+
+  <!-- Test main area -->
+  <div class="container">
+    <div class="test-layout" id="test-layout" style="display:none">
+
+      <!-- Left: Question area -->
+      <div>
+        <div class="question-card" id="question-card">
+          <div class="question-header">
+            <span class="question-number" id="question-number">Question 1 of 10</span>
+            <span class="badge diff-medium" id="question-difficulty">medium</span>
+          </div>
+
+          <div class="question-text" id="question-text">Loading question...</div>
+
+          <div class="options-list" id="options-list"></div>
+
+          <div class="question-nav">
+            <button class="btn btn-ghost" id="btn-prev" onclick="TestEngine.navigate(-1)" disabled>
+              ← Prev
+            </button>
+            <span class="nav-hint" id="nav-hint"></span>
+            <button class="btn btn-primary" id="btn-next" onclick="TestEngine.navigate(1)">
+              Next →
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Right: Sidebar -->
+      <div class="test-sidebar">
+        <!-- Timer widget -->
+        <div class="timer-widget">
+          <div class="timer-label">Time Remaining</div>
+          <div class="timer-ring">
+            <svg viewBox="0 0 80 80">
+              <circle class="track" cx="40" cy="40" r="35"/>
+              <circle class="fill" cx="40" cy="40" r="35"
+                      stroke-dasharray="220" stroke-dashoffset="0"/>
+            </svg>
+            <div class="time-text" id="timer-display">05:00</div>
+          </div>
+        </div>
+
+        <!-- Question dots -->
+        <div class="card" style="margin-top:16px; padding:16px;">
+          <div class="card-title" style="font-size:0.8125rem; margin-bottom:12px; color:var(--text-muted);">
+            Questions
+          </div>
+          <div class="q-grid" id="q-grid"></div>
+
+          <div style="margin-top:14px; display:flex; flex-direction:column; gap:6px;">
+            <div style="display:flex; align-items:center; gap:8px; font-size:0.75rem; color:var(--text-muted)">
+              <div style="width:14px;height:14px;border-radius:3px;background:var(--teal-glow);border:1px solid var(--teal-500);"></div>
+              Answered
+            </div>
+            <div style="display:flex; align-items:center; gap:8px; font-size:0.75rem; color:var(--text-muted)">
+              <div style="width:14px;height:14px;border-radius:3px;background:var(--navy-700);border:1px solid var(--border);"></div>
+              Not answered
+            </div>
+          </div>
+        </div>
+
+        <!-- Submit button -->
+        <button class="btn btn-amber btn-block" style="margin-top:16px"
+                onclick="TestEngine.showSubmitModal()">
+          Submit Test
+        </button>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- Submit Modal -->
+  <div id="submit-modal" class="modal-overlay" style="display:none">
+    <div class="modal-box">
+      <h2 style="font-size:1.4rem; margin-bottom:8px;">Ready to submit?</h2>
+      <p style="color:var(--text-muted); font-size:0.9375rem;">
+        Review your answers below before submitting.
+      </p>
+
+      <div class="modal-stats">
+        <div class="modal-stat">
+          <div class="modal-stat-value" id="modal-answered" style="color:var(--teal-400)">0</div>
+          <div class="modal-stat-label">Answered</div>
+        </div>
+        <div class="modal-stat">
+          <div class="modal-stat-value" id="modal-unanswered" style="color:var(--amber-400)">0</div>
+          <div class="modal-stat-label">Unanswered</div>
+        </div>
+        <div class="modal-stat">
+          <div class="modal-stat-value" id="modal-elapsed">0:00</div>
+          <div class="modal-stat-label">Time Used</div>
+        </div>
+      </div>
+
+      <div style="display:flex; gap:12px; margin-top:8px;">
+        <button class="btn btn-ghost" style="flex:1" onclick="TestEngine.hideSubmitModal()">
+          Go Back
+        </button>
+        <button class="btn btn-primary" style="flex:1" onclick="TestEngine.submitTest()">
+          Submit Test
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast-container" id="toast-container"></div>
+
+  <script src="js/auth.js"></script>
+  <script src="js/api.js"></script>
+  <script src="js/test.js"></script>
+  <script>
+    // Show test layout after generation
+    const _origRenderQ = TestEngine.init;
+    document.addEventListener('DOMContentLoaded', () => {
+      // test-layout shown by test.js once questions are loaded
+      const orig = document.getElementById('test-layout');
+      if (orig) {
+        const observer = new MutationObserver(() => {
+          if (orig.style.display !== 'none') {
+            orig.classList.add('page-enter');
+            observer.disconnect();
+          }
+        });
+        observer.observe(orig, { attributes: true, attributeFilter: ['style'] });
+      }
+    });
+
+    // Patch test.js to show layout after generate
+    const _origGenerate = TestEngine.init;
+  </script>
+  <script>
+    // Override loading to show test layout
+    (function patchTestEngine() {
+      const origInit = TestEngine.init;
+      // Show test layout once loading overlay is hidden
+      const obs = new MutationObserver(() => {
+        const overlay = document.getElementById('loading-overlay');
+        if (overlay && overlay.style.display === 'none') {
+          document.getElementById('test-layout').style.display = 'grid';
+          obs.disconnect();
+        }
+      });
+      const overlay = document.getElementById('loading-overlay');
+      if (overlay) obs.observe(overlay, { attributes: true });
+    })();
+  </script>
+</body>
+</html>

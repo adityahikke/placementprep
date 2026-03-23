@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Leaderboard — PlacementPrep</title>
+  <link rel="stylesheet" href="css/main.css">
+  <link rel="stylesheet" href="css/leaderboard.css">
+</head>
+<body>
+  <nav class="navbar">
+    <div class="nav-brand"><div class="brand-dot"></div>PlacementPrep</div>
+    <ul class="nav-links">
+      <li><a href="dashboard.html">🏠 <span>Dashboard</span></a></li>
+      <li><a href="aptitude.html">🧠 <span>Aptitude</span></a></li>
+      <li><a href="leaderboard.html" class="active">🏆 <span>Leaderboard</span></a></li>
+      <li><a href="profile.html">👤 <span>Profile</span></a></li>
+    </ul>
+    <div class="nav-user">
+      <div class="nav-avatar" id="nav-avatar"></div>
+      <button class="btn btn-ghost btn-sm" data-logout>Sign out</button>
+    </div>
+  </nav>
+
+  <div style="background:var(--navy-900); border-bottom:1px solid var(--border); padding:32px 0 24px;">
+    <div class="container">
+      <div class="section-label">Rankings</div>
+      <h1 id="lb-heading" style="font-size:1.8rem">Overall Aptitude</h1>
+    </div>
+  </div>
+
+  <div class="container" style="padding-top:32px; padding-bottom:60px;">
+
+    <!-- My rank bar -->
+    <div class="my-rank-bar" id="my-rank-bar" style="display:none;">
+      <div>
+        <div class="my-rank-label">Your rank</div>
+        <div class="my-rank-val" id="my-rank-number">—</div>
+      </div>
+      <a href="aptitude.html" class="btn btn-primary btn-sm">Improve →</a>
+    </div>
+
+    <!-- Tabs -->
+    <div class="lb-tabs">
+      <button class="lb-tab active" id="tab-overall" onclick="switchToOverall()">
+        🌍 Overall
+      </button>
+      <button class="lb-tab" id="tab-chapter" onclick="switchToChapter(currentChapterKey || 'time-and-distance', 'Time and Distance')">
+        📚 By Chapter
+      </button>
+    </div>
+
+    <!-- Chapter filter pills -->
+    <div class="chapter-pills" id="chapter-pills"></div>
+
+    <!-- Podium -->
+    <div class="podium" id="lb-podium"></div>
+
+    <!-- Table header -->
+    <div class="lb-table-header">
+      <div>Rank</div>
+      <div>Student</div>
+      <div style="text-align:center">Best Score</div>
+      <div style="text-align:center" class="col-time">Fastest</div>
+      <div style="text-align:center" class="col-attempts">Tests</div>
+    </div>
+
+    <!-- Table body -->
+    <div class="lb-table">
+      <div id="lb-table-body">
+        <div style="padding:40px; text-align:center;">
+          <div class="spinner" style="margin:auto"></div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <div class="toast-container" id="toast-container"></div>
+
+  <script src="js/auth.js"></script>
+  <script src="js/api.js"></script>
+  <script src="js/leaderboard.js"></script>
+</body>
+</html>

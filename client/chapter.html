@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Chapter — PlacementPrep</title>
+  <link rel="stylesheet" href="css/main.css">
+  <style>
+    .chapter-tabs { display: flex; gap: 4px; background: var(--navy-800); border: 1px solid var(--border); border-radius: var(--radius-lg); padding: 4px; width: fit-content; margin: 28px 0; }
+    .chapter-tab { padding: 8px 22px; border-radius: var(--radius-md); font-size: 0.875rem; font-weight: 600; color: var(--text-muted); cursor: pointer; border: none; background: transparent; transition: all var(--transition); }
+    .chapter-tab.active { background: var(--navy-600); color: var(--text-primary); }
+    .tab-pane { display: none; }
+    .tab-pane.active { display: block; }
+
+    .concept-body { color: var(--text-secondary); line-height: 1.8; }
+    .concept-body h2 { font-family: var(--font-heading); color: var(--text-primary); margin: 28px 0 12px; font-size: 1.3rem; }
+    .concept-body h3 { font-family: var(--font-heading); color: var(--text-secondary); margin: 20px 0 8px; font-size: 1.1rem; }
+    .concept-body p { margin-bottom: 14px; }
+    .concept-body ul, .concept-body ol { padding-left: 20px; margin-bottom: 14px; }
+    .concept-body li { margin-bottom: 6px; }
+    .concept-body strong { color: var(--teal-400); font-weight: 600; }
+    .concept-body .formula {
+      background: var(--navy-700);
+      border: 1px solid var(--border);
+      border-left: 3px solid var(--teal-400);
+      padding: 16px 20px;
+      border-radius: 0 var(--radius-md) var(--radius-md) 0;
+      font-family: var(--font-mono);
+      font-size: 0.9375rem;
+      color: var(--text-primary);
+      margin: 16px 0;
+    }
+
+    .example-card { background: var(--navy-800); border: 1px solid var(--border); border-radius: var(--radius-lg); padding: 24px; margin-bottom: 16px; }
+    .example-num { font-family: var(--font-mono); font-size: 0.75rem; color: var(--teal-400); font-weight: 600; text-transform: uppercase; letter-spacing: 0.1em; margin-bottom: 10px; }
+    .example-problem { color: var(--text-primary); font-weight: 500; margin-bottom: 14px; }
+    .example-solution { color: var(--text-secondary); line-height: 1.7; border-top: 1px solid var(--border); padding-top: 14px; }
+    .example-explanation { font-size: 0.875rem; color: var(--text-muted); margin-top: 10px; padding: 10px 14px; background: var(--navy-900); border-radius: var(--radius-sm); }
+
+    .test-launch-card { text-align: center; padding: 48px; }
+    .test-launch-icon { font-size: 3.5rem; margin-bottom: 20px; }
+    .test-info-row { display: flex; justify-content: center; gap: 32px; margin: 24px 0 32px; }
+    .test-info-item { text-align: center; }
+    .test-info-val { font-family: var(--font-mono); font-size: 1.5rem; font-weight: 600; color: var(--text-primary); }
+    .test-info-label { font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.08em; color: var(--text-muted); margin-top: 4px; }
+  </style>
+</head>
+<body>
+  <nav class="navbar">
+    <div class="nav-brand">
+      <div class="brand-dot"></div>
+      PlacementPrep
+    </div>
+    <ul class="nav-links">
+      <li><a href="dashboard.html">🏠 <span>Dashboard</span></a></li>
+      <li><a href="aptitude.html">🧠 <span>Aptitude</span></a></li>
+      <li><a href="leaderboard.html">🏆 <span>Leaderboard</span></a></li>
+      <li><a href="profile.html">👤 <span>Profile</span></a></li>
+    </ul>
+    <div class="nav-user">
+      <div class="nav-avatar" id="nav-avatar"></div>
+      <button class="btn btn-ghost btn-sm" data-logout>Sign out</button>
+    </div>
+  </nav>
+
+  <div style="background:var(--navy-900); border-bottom:1px solid var(--border); padding:28px 0 20px;">
+    <div class="container">
+      <a href="aptitude.html" style="font-size:0.875rem; color:var(--text-muted); display:flex; align-items:center; gap:6px; margin-bottom:12px;">
+        ← Back to Aptitude
+      </a>
+      <div class="section-label">Chapter</div>
+      <h1 id="chapter-title" style="font-size:1.8rem;">Loading...</h1>
+    </div>
+  </div>
+
+  <div class="container">
+    <div class="chapter-tabs">
+      <button class="chapter-tab active" onclick="switchTab('concepts', this)">📖 Concepts</button>
+      <button class="chapter-tab" onclick="switchTab('examples', this)">💡 Examples</button>
+      <button class="chapter-tab" onclick="switchTab('test', this)">🎯 Take Test</button>
+    </div>
+
+    <!-- Concepts tab -->
+    <div class="tab-pane active" id="tab-concepts">
+      <div class="card">
+        <div id="concept-content" class="concept-body">
+          <div style="text-align:center; padding:40px"><div class="spinner" style="margin:auto"></div></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Examples tab -->
+    <div class="tab-pane" id="tab-examples">
+      <div id="examples-list">
+        <div style="text-align:center; padding:40px"><div class="spinner" style="margin:auto"></div></div>
+      </div>
+    </div>
+
+    <!-- Test tab -->
+    <div class="tab-pane" id="tab-test">
+      <div class="card test-launch-card">
+        <div class="test-launch-icon">🎯</div>
+        <h2 id="test-launch-chapter">Practice Test</h2>
+        <p style="color:var(--text-muted); max-width:420px; margin:0 auto;">
+          10 randomly selected questions from a pool of 100. 
+          Sharpen your speed and accuracy!
+        </p>
+        <div class="test-info-row">
+          <div class="test-info-item">
+            <div class="test-info-val">10</div>
+            <div class="test-info-label">Questions</div>
+          </div>
+          <div class="test-info-item">
+            <div class="test-info-val">5:00</div>
+            <div class="test-info-label">Time Limit</div>
+          </div>
+          <div class="test-info-item">
+            <div class="test-info-val">MCQ</div>
+            <div class="test-info-label">Format</div>
+          </div>
+        </div>
+        <button class="btn btn-primary btn-lg" id="start-test-btn">
+          🚀 Generate Test
+        </button>
+      </div>
+    </div>
+
+  </div>
+
+  <div class="toast-container" id="toast-container"></div>
+
+  <script src="js/auth.js"></script>
+  <script src="js/api.js"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', async () => {
+      if (!auth.requireAuth()) return;
+      auth.populateNav();
+      auth.bindLogout();
+
+      const params = new URLSearchParams(window.location.search);
+      const chapterKey = params.get('chapter');
+      if (!chapterKey) { window.location.href = '/aptitude.html'; return; }
+
+      try {
+        const res = await api.aptitude.getChapter(chapterKey);
+        const ch  = res.chapter;
+
+        document.title = `${ch.chapterName} — PlacementPrep`;
+        document.getElementById('chapter-title').textContent    = ch.chapterName;
+        document.getElementById('test-launch-chapter').textContent = ch.chapterName;
+        document.getElementById('concept-content').innerHTML    = ch.conceptContent || '<p style="color:var(--text-muted)">No concept content available yet.</p>';
+
+        const examplesList = document.getElementById('examples-list');
+        if (ch.solvedExamples?.length) {
+          examplesList.innerHTML = ch.solvedExamples.map((ex, i) => `
+            <div class="example-card page-enter">
+              <div class="example-num">Example ${ex.order || i+1}</div>
+              <div class="example-problem">${ex.problem}</div>
+              <div class="example-solution">${ex.solution}
+                ${ex.explanation ? `<div class="example-explanation">💡 ${ex.explanation}</div>` : ''}
+              </div>
+            </div>`).join('');
+        } else {
+          examplesList.innerHTML = '<p style="color:var(--text-muted); padding:24px 0">No examples available yet.</p>';
+        }
+
+        document.getElementById('start-test-btn').addEventListener('click', () => {
+          window.location.href = `/test.html?chapter=${chapterKey}&name=${encodeURIComponent(ch.chapterName)}`;
+        });
+
+      } catch (err) {
+        document.getElementById('chapter-title').textContent = 'Chapter not found';
+        console.error(err);
+      }
+    });
+
+    function switchTab(name, btn) {
+      document.querySelectorAll('.tab-pane').forEach(p => p.classList.remove('active'));
+      document.querySelectorAll('.chapter-tab').forEach(b => b.classList.remove('active'));
+      document.getElementById(`tab-${name}`).classList.add('active');
+      btn.classList.add('active');
+    }
+  </script>
+</body>
+</html>

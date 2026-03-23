@@ -1,0 +1,604 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>PlacementPrep — Sign In</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,500;0,9..40,700;1,9..40,300&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --black:   #0a0a0a;
+      --off:     #111111;
+      --panel:   #161616;
+      --line:    rgba(255,255,255,0.07);
+      --line-md: rgba(255,255,255,0.12);
+      --white:   #f0ede8;
+      --muted:   #6b6b6b;
+      --dim:     #3a3a3a;
+      --accent:  #c8f565;
+      --accent2: #65d9f5;
+      --mono: 'Space Mono', monospace;
+      --sans: 'DM Sans', sans-serif;
+    }
+
+    html, body {
+      height: 100%;
+      background: var(--black);
+      color: var(--white);
+      font-family: var(--sans);
+      overflow: hidden;
+    }
+
+    /* ── Animated grid background ── */
+    .grid-bg {
+      position: fixed;
+      inset: 0;
+      background-image:
+        linear-gradient(var(--line) 1px, transparent 1px),
+        linear-gradient(90deg, var(--line) 1px, transparent 1px);
+      background-size: 60px 60px;
+      animation: grid-drift 25s linear infinite;
+      z-index: 0;
+    }
+
+    @keyframes grid-drift {
+      0%   { background-position: 0 0; }
+      100% { background-position: 60px 60px; }
+    }
+
+    /* ── Radial vignette over grid ── */
+    .vignette {
+      position: fixed;
+      inset: 0;
+      background: radial-gradient(ellipse 80% 80% at 50% 50%,
+        transparent 0%, var(--black) 100%);
+      z-index: 1;
+      pointer-events: none;
+    }
+
+    /* ── Accent glow blobs ── */
+    .blob {
+      position: fixed;
+      border-radius: 50%;
+      filter: blur(120px);
+      opacity: 0.12;
+      z-index: 0;
+      pointer-events: none;
+      animation: blob-float 8s ease-in-out infinite alternate;
+    }
+    .blob-1 { width:500px; height:500px; background:var(--accent);  top:-100px; left:-100px; animation-delay:0s; }
+    .blob-2 { width:400px; height:400px; background:var(--accent2); bottom:-80px; right:-80px; animation-delay:-4s; }
+
+    @keyframes blob-float {
+      from { transform: translate(0, 0) scale(1); }
+      to   { transform: translate(30px, 20px) scale(1.05); }
+    }
+
+    /* ── Page layout ── */
+    .page {
+      position: relative;
+      z-index: 2;
+      min-height: 100vh;
+      display: grid;
+      grid-template-columns: 1fr 480px;
+    }
+
+    /* ── LEFT: Branding ── */
+    .left {
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: 48px 56px;
+      border-right: 1px solid var(--line-md);
+    }
+
+    .logo {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      animation: fade-in 0.6s ease both;
+    }
+
+    .logo-mark {
+      width: 36px;
+      height: 36px;
+      background: var(--accent);
+      border-radius: 6px;
+      display: grid;
+      place-items: center;
+    }
+
+    .logo-mark svg { width: 20px; height: 20px; }
+
+    .logo-text {
+      font-family: var(--mono);
+      font-size: 0.875rem;
+      font-weight: 700;
+      color: var(--white);
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+    }
+
+    .hero {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      padding: 40px 0;
+      animation: fade-up 0.8s ease 0.2s both;
+    }
+
+    .eyebrow {
+      font-family: var(--mono);
+      font-size: 0.6875rem;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: var(--accent);
+      margin-bottom: 20px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .eyebrow::before {
+      content: '';
+      display: block;
+      width: 24px;
+      height: 1px;
+      background: var(--accent);
+    }
+
+    .headline {
+      font-family: var(--mono);
+      font-size: clamp(2.8rem, 5vw, 4.5rem);
+      font-weight: 700;
+      line-height: 1.0;
+      letter-spacing: -0.03em;
+      color: var(--white);
+      margin-bottom: 28px;
+    }
+
+    .headline .line-2 {
+      color: transparent;
+      -webkit-text-stroke: 1px rgba(240,237,232,0.3);
+    }
+
+    .headline .accent-word {
+      color: var(--accent);
+    }
+
+    .subtext {
+      font-size: 1rem;
+      font-weight: 300;
+      color: var(--muted);
+      line-height: 1.7;
+      max-width: 440px;
+    }
+
+    .stats-row {
+      display: flex;
+      gap: 32px;
+      padding-top: 48px;
+      border-top: 1px solid var(--line-md);
+      animation: fade-up 0.8s ease 0.4s both;
+    }
+
+    .stat { }
+    .stat-num {
+      font-family: var(--mono);
+      font-size: 1.6rem;
+      font-weight: 700;
+      color: var(--white);
+      letter-spacing: -0.04em;
+    }
+    .stat-num span { color: var(--accent); }
+    .stat-label {
+      font-size: 0.75rem;
+      color: var(--muted);
+      margin-top: 3px;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+    }
+
+    /* ── RIGHT: Form ── */
+    .right {
+      background: var(--panel);
+      border-left: 1px solid var(--line-md);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 60px 48px;
+      animation: slide-in 0.7s cubic-bezier(0.4,0,0.2,1) 0.1s both;
+    }
+
+    @keyframes slide-in {
+      from { opacity: 0; transform: translateX(32px); }
+      to   { opacity: 1; transform: translateX(0); }
+    }
+
+    .form-wrap { width: 100%; max-width: 340px; }
+
+    .form-tag {
+      font-family: var(--mono);
+      font-size: 0.6875rem;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-bottom: 28px;
+    }
+
+    .form-title {
+      font-family: var(--mono);
+      font-size: 1.6rem;
+      font-weight: 700;
+      color: var(--white);
+      letter-spacing: -0.03em;
+      line-height: 1.1;
+      margin-bottom: 8px;
+    }
+
+    .form-sub {
+      font-size: 0.875rem;
+      font-weight: 300;
+      color: var(--muted);
+      margin-bottom: 36px;
+      line-height: 1.6;
+    }
+
+    /* ── Fields ── */
+    .field { margin-bottom: 16px; }
+
+    .field-label {
+      display: block;
+      font-family: var(--mono);
+      font-size: 0.625rem;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--dim);
+      margin-bottom: 8px;
+      transition: color 0.2s;
+    }
+
+    .field:focus-within .field-label { color: var(--accent); }
+
+    .field-input {
+      width: 100%;
+      background: var(--off);
+      border: 1px solid var(--line-md);
+      border-radius: 4px;
+      padding: 13px 16px;
+      font-family: var(--mono);
+      font-size: 0.875rem;
+      color: var(--white);
+      outline: none;
+      transition: border-color 0.2s, box-shadow 0.2s;
+      letter-spacing: 0.04em;
+    }
+
+    .field-input::placeholder { color: var(--dim); }
+
+    .field-input:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(200,245,101,0.08);
+    }
+
+    /* ── Credential hint ── */
+    .cred-hint {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: var(--off);
+      border: 1px solid var(--line-md);
+      border-radius: 4px;
+      padding: 10px 14px;
+      margin-bottom: 24px;
+      cursor: pointer;
+      transition: border-color 0.2s, background 0.2s;
+      user-select: none;
+    }
+
+    .cred-hint:hover {
+      border-color: rgba(200,245,101,0.3);
+      background: rgba(200,245,101,0.04);
+    }
+
+    .cred-hint:hover .cred-fill { color: var(--accent); }
+
+    .cred-data {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+
+    .cred-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-family: var(--mono);
+      font-size: 0.75rem;
+    }
+
+    .cred-key { color: var(--dim); }
+    .cred-val { color: var(--white); }
+
+    .cred-fill {
+      font-family: var(--mono);
+      font-size: 0.625rem;
+      color: var(--muted);
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      transition: color 0.2s;
+      white-space: nowrap;
+    }
+
+    /* ── Error ── */
+    .error-msg {
+      display: none;
+      font-family: var(--mono);
+      font-size: 0.75rem;
+      color: #ff6b6b;
+      background: rgba(255,107,107,0.08);
+      border: 1px solid rgba(255,107,107,0.2);
+      border-radius: 4px;
+      padding: 10px 14px;
+      margin-bottom: 16px;
+      letter-spacing: 0.02em;
+    }
+    .error-msg.show { display: block; }
+
+    /* ── Submit button ── */
+    .submit-btn {
+      width: 100%;
+      padding: 14px;
+      background: var(--accent);
+      color: var(--black);
+      border: none;
+      border-radius: 4px;
+      font-family: var(--mono);
+      font-size: 0.875rem;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      cursor: pointer;
+      transition: background 0.2s, transform 0.1s, box-shadow 0.2s;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+    }
+
+    .submit-btn:hover {
+      background: #d6ff66;
+      box-shadow: 0 0 32px rgba(200,245,101,0.25);
+    }
+
+    .submit-btn:active { transform: scale(0.98); }
+    .submit-btn:disabled { opacity: 0.5; cursor: not-allowed; transform: none; }
+
+    /* spinner inside button */
+    .btn-spinner {
+      width: 14px;
+      height: 14px;
+      border: 2px solid rgba(0,0,0,0.3);
+      border-top-color: var(--black);
+      border-radius: 50%;
+      animation: spin 0.7s linear infinite;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    /* ── Footer ── */
+    .form-footer {
+      margin-top: 24px;
+      font-size: 0.75rem;
+      color: var(--dim);
+      text-align: center;
+      line-height: 1.6;
+    }
+
+    /* ── Animations ── */
+    @keyframes fade-in {
+      from { opacity: 0; }
+      to   { opacity: 1; }
+    }
+    @keyframes fade-up {
+      from { opacity: 0; transform: translateY(20px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    @keyframes shake {
+      0%,100% { transform: translateX(0); }
+      20%,60%  { transform: translateX(-6px); }
+      40%,80%  { transform: translateX(6px); }
+    }
+    .shake { animation: shake 0.4s ease; }
+
+    /* ── Responsive ── */
+    @media (max-width: 820px) {
+      html, body { overflow: auto; }
+      .page { grid-template-columns: 1fr; }
+      .left { display: none; }
+      .right { min-height: 100vh; padding: 48px 28px; }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="grid-bg"></div>
+  <div class="vignette"></div>
+  <div class="blob blob-1"></div>
+  <div class="blob blob-2"></div>
+
+  <div class="page">
+
+    <!-- LEFT -->
+    <div class="left">
+      <div class="logo">
+        <div class="logo-mark">
+          <svg viewBox="0 0 20 20" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path d="M10 2L12.5 7.5H18L13.5 11L15.5 17L10 13.5L4.5 17L6.5 11L2 7.5H7.5L10 2Z"
+                  fill="#0a0a0a" stroke="#0a0a0a" stroke-width="0.5"/>
+          </svg>
+        </div>
+        <span class="logo-text">PlacementPrep</span>
+      </div>
+
+      <div class="hero">
+        <div class="eyebrow">For engineering students</div>
+        <h1 class="headline">
+          GET<br>
+          <span class="line-2">CAMPUS</span><br>
+          <span class="accent-word">READY.</span>
+        </h1>
+        <p class="subtext">
+          Practice aptitude, DSA, and CS fundamentals with
+          timed tests built on real placement patterns.
+          Track your rank. Beat the clock.
+        </p>
+      </div>
+
+      <div class="stats-row">
+        <div class="stat">
+          <div class="stat-num">700<span>+</span></div>
+          <div class="stat-label">Questions</div>
+        </div>
+        <div class="stat">
+          <div class="stat-num">3</div>
+          <div class="stat-label">Modules</div>
+        </div>
+        <div class="stat">
+          <div class="stat-num">5<span>m</span></div>
+          <div class="stat-label">Per test</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- RIGHT -->
+    <div class="right">
+      <div class="form-wrap">
+
+        <div class="form-tag">Student Portal</div>
+        <h2 class="form-title">Sign<br>In</h2>
+        <p class="form-sub">Enter your credentials to access the prep portal.</p>
+
+        <!-- Credential hint — click to auto-fill -->
+        <div class="cred-hint" id="cred-hint" title="Click to auto-fill">
+          <div class="cred-data">
+            <div class="cred-row">
+              <span class="cred-key">ID</span>
+              <span class="cred-val">CS2021001</span>
+            </div>
+            <div class="cred-row">
+              <span class="cred-key">PW</span>
+              <span class="cred-val">test@123</span>
+            </div>
+          </div>
+          <div class="cred-fill">↵ auto-fill</div>
+        </div>
+
+        <form id="login-form">
+          <div class="field">
+            <label class="field-label" for="studentId">Student ID</label>
+            <input class="field-input" type="text" id="studentId"
+                   placeholder="CS2021001" autocomplete="username" required>
+          </div>
+
+          <div class="field">
+            <label class="field-label" for="password">Password</label>
+            <input class="field-input" type="password" id="password"
+                   placeholder="••••••••" autocomplete="current-password" required>
+          </div>
+
+          <div class="error-msg" id="error-msg"></div>
+
+          <button type="submit" class="submit-btn" id="submit-btn">
+            Sign In →
+          </button>
+        </form>
+
+        <div class="form-footer">
+          Contact your administrator if you need access.
+        </div>
+
+      </div>
+    </div>
+
+  </div>
+
+  <script src="js/auth.js"></script>
+  <script>
+    const TEST_USER = {
+      studentId : 'CS2021001',
+      password  : 'test@123',
+      name      : 'Arjun Sharma',
+      email     : 'arjun@college.edu',
+      branch    : 'CSE',
+      year      : 3,
+    };
+
+    // Auto-fill on hint click
+    document.getElementById('cred-hint').addEventListener('click', () => {
+      const sid = document.getElementById('studentId');
+      const pwd = document.getElementById('password');
+      sid.value = TEST_USER.studentId;
+      pwd.value = TEST_USER.password;
+      sid.style.borderColor = 'var(--accent)';
+      pwd.style.borderColor = 'var(--accent)';
+      setTimeout(() => { sid.style.borderColor=''; pwd.style.borderColor=''; }, 900);
+    });
+
+    // Login
+    document.getElementById('login-form').addEventListener('submit', function(e) {
+      e.preventDefault();
+      const id  = document.getElementById('studentId').value.trim().toUpperCase();
+      const pwd = document.getElementById('password').value;
+      const err = document.getElementById('error-msg');
+      const btn = document.getElementById('submit-btn');
+
+      if (id !== TEST_USER.studentId || pwd !== TEST_USER.password) {
+        err.textContent = '// Invalid credentials — check Student ID and password';
+        err.classList.add('show');
+        document.getElementById('login-form').classList.add('shake');
+        setTimeout(() => document.getElementById('login-form').classList.remove('shake'), 400);
+        return;
+      }
+
+      err.classList.remove('show');
+      btn.disabled = true;
+      btn.innerHTML = '<div class="btn-spinner"></div> Authenticating...';
+
+      const payload = {
+        studentId : TEST_USER.studentId,
+        _id       : 'demo_CS2021001',
+        exp       : Math.floor(Date.now() / 1000) + 86400,
+      };
+      localStorage.setItem('pp_token', 'demo.' + btoa(JSON.stringify(payload)) + '.sig');
+      localStorage.setItem('pp_user', JSON.stringify({
+        studentId : TEST_USER.studentId,
+        name      : TEST_USER.name,
+        email     : TEST_USER.email,
+        branch    : TEST_USER.branch,
+        year      : TEST_USER.year,
+        _id       : 'demo_CS2021001',
+      }));
+
+      setTimeout(() => {
+        btn.innerHTML = '✓ Access granted';
+        btn.style.background = '#65f5a0';
+        setTimeout(() => { window.location.href = 'dashboard.html'; }, 500);
+      }, 700);
+    });
+
+    // Redirect if already logged in
+    (function() {
+      const t = localStorage.getItem('pp_token');
+      if (!t) return;
+      try {
+        const p = JSON.parse(atob(t.split('.')[1]));
+        if (p.exp > Date.now() / 1000) window.location.href = 'dashboard.html';
+      } catch {}
+    })();
+  </script>
+</body>
+</html>

@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Aptitude — PlacementPrep</title>
+  <link rel="stylesheet" href="css/main.css">
+  <style>
+    .page-hero {
+      background: var(--navy-900);
+      border-bottom: 1px solid var(--border);
+      padding: 36px 0 28px;
+    }
+
+    .chapters-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+      gap: 20px;
+      padding: 32px 0 60px;
+    }
+
+    .chapter-card {
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      gap: 0;
+    }
+
+    .chapter-card-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 16px;
+    }
+
+    .chapter-icon {
+      font-size: 2rem;
+    }
+
+    .chapter-title {
+      font-size: 1.05rem;
+      font-weight: 700;
+      color: var(--text-primary);
+      margin-bottom: 6px;
+      font-family: var(--font-heading);
+    }
+
+    .chapter-desc {
+      font-size: 0.8125rem;
+      color: var(--text-muted);
+      margin-bottom: 16px;
+      line-height: 1.5;
+      flex: 1;
+    }
+
+    .chapter-footer {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      padding: 14px;
+      background: var(--navy-900);
+      border-radius: var(--radius-md);
+      margin-bottom: 14px;
+    }
+
+    .chapter-stat { text-align: center; }
+
+    .chapter-stat-val {
+      font-family: var(--font-mono);
+      font-size: 1rem;
+      font-weight: 600;
+      color: var(--text-primary);
+    }
+
+    .chapter-stat-label {
+      font-size: 0.65rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    .chapter-actions {
+      display: flex;
+      gap: 8px;
+      margin-top: 14px;
+    }
+
+    .chapter-actions .btn { flex: 1; }
+  </style>
+</head>
+<body>
+  <nav class="navbar">
+    <div class="nav-brand">
+      <div class="brand-dot"></div>
+      PlacementPrep
+    </div>
+    <ul class="nav-links">
+      <li><a href="dashboard.html">🏠 <span>Dashboard</span></a></li>
+      <li><a href="aptitude.html" class="active">🧠 <span>Aptitude</span></a></li>
+      <li><a href="leaderboard.html">🏆 <span>Leaderboard</span></a></li>
+      <li><a href="profile.html">👤 <span>Profile</span></a></li>
+    </ul>
+    <div class="nav-user">
+      <div class="nav-avatar" id="nav-avatar"></div>
+      <button class="btn btn-ghost btn-sm" data-logout>Sign out</button>
+    </div>
+  </nav>
+
+  <div class="page-hero">
+    <div class="container">
+      <div class="section-label">Module</div>
+      <h1 style="font-size:1.8rem">Aptitude</h1>
+      <p style="margin-top:8px;">Select a chapter to study concepts or take a timed practice test.</p>
+    </div>
+  </div>
+
+  <div class="container">
+    <div id="chapters-loading" style="padding:60px; text-align:center;">
+      <div class="spinner" style="margin:auto; width:32px; height:32px;"></div>
+      <p style="margin-top:16px; color:var(--text-muted);">Loading chapters...</p>
+    </div>
+
+    <div class="chapters-grid page-enter" id="chapters-grid"></div>
+  </div>
+
+  <div class="toast-container" id="toast-container"></div>
+
+  <script src="js/auth.js"></script>
+  <script src="js/api.js"></script>
+  <script src="js/aptitude.js"></script>
+</body>
+</html>
